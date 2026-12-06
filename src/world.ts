@@ -180,16 +180,13 @@ export function createWorld(scene: T.Scene, small: boolean) {
           float horizon = exp(-abs(world.z + 120.) / 380.);
           float distanceToShore = max(min(world.x - 270., world.z - 271.), 0.);
           vec3 base = mix(vec3(.016,.025,.052), vec3(.065,.115,.152), day) * (.75 + horizon * .35 + wave * .11);
-                    vec3 light = vec3(0.);
-          for (int i = 0; i < 11; i++) {
-            float k = float(i);
-            float shoreZ = -242. + k * 44.;
-            float envelope = exp(-abs(world.z - shoreZ + wave * 2.) / (4. + distanceToShore * .062));
-            float shimmer = pow(clamp(.48 + wave * .32 + hash(floor(world.x * .57 + k)) * .34, 0., 1.), 2.);
-            float strip = envelope * shimmer * exp(-max(world.x - 273., 0.) / (35. + hash(k) * 80.));
-            vec3 tint = mix(vec3(.14,.70,.92), vec3(.95,.22,.66), step(.54, hash(k + 6.9)));
-            light += tint * strip * .38 * step(265., world.x);
-          }
+                    float k = clamp(floor((world.z + 264. + wave * 2.) / 44.), 0., 10.);
+          float shoreZ = -242. + k * 44.;
+          float envelope = exp(-abs(world.z - shoreZ + wave * 2.) / (4. + distanceToShore * .062));
+          float shimmer = pow(clamp(.48 + wave * .32 + hash(floor(world.x * .57 + k)) * .34, 0., 1.), 2.);
+          float strip = envelope * shimmer * exp(-max(world.x - 273., 0.) / (35. + hash(k) * 80.));
+          vec3 tint = mix(vec3(.14,.70,.92), vec3(.95,.22,.66), step(.54, hash(k + 6.9)));
+          vec3 light = tint * strip * .38 * step(265., world.x);
           float glow = exp(-abs(world.z - 272.) / 50.) * exp(-abs(world.x - 55.) / 120.);
           base += vec3(.12,.16,.26) * glow * (.35 + wave * .11);
           float ripple = smoothstep(.77, 1., sin(world.z * 4.1 + world.x * .24 + time * 3.));

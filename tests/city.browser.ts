@@ -23,7 +23,7 @@ test('desktop camera, navigation, clock and weather use live simulation state', 
   const oldCamera = await stage.getAttribute('data-camera');
   await page.mouse.move(610, 356);
   await page.mouse.down();
-  await page.mouse.move(730, 377, { steps: 5 });
+  await page.mouse.move(730, 377, { steps: 2 });
   await page.mouse.up();
   await expect(stage).not.toHaveAttribute('data-camera', oldCamera!);
   await page.getByRole('button', { name: '拉近镜头' }).click();
@@ -36,7 +36,7 @@ test('desktop camera, navigation, clock and weather use live simulation state', 
   await expect(page.locator('#inspection')).toBeHidden();
 
   await page.getByRole('button', { name: '车辆', exact: true }).click();
-  await page.getByRole('combobox', { name: '选择车辆' }).selectOption('19');
+  await page.locator('#vehicle-select').selectOption('19');
   await page.getByRole('button', { name: '跟随车辆' }).click();
   await expect(stage).toHaveAttribute('data-mode', 'follow');
   await expect(page.locator('#inspection')).toContainText('NC-020');

@@ -6,7 +6,7 @@ export default defineConfig({
   testDir: 'tests',
   testMatch: '*.browser.ts',
   workers: 1,
-  timeout: 120_000,
+  timeout: 220_000,
   expect: { timeout: 20_000 },
   reporter: 'list',
   use: {

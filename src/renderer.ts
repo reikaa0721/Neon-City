@@ -179,18 +179,18 @@ export function createRenderer(canvas: HTMLCanvasElement, simulation: CitySimula
   rim.position.set(-210, 80, 180);
   scene.add(rim);
 
-  const lightPools = [
+  const lightPools = (softwareGpu ? [] : [
     { color: '#f658a5', x: 57, z: 63, y: 43, intensity: 1550 },
     { color: '#46d5ff', x: 153, z: 117, y: 22, intensity: 1750 },
     { color: '#4deed9', x: -24, z: 48, y: 38, intensity: 1850 },
-  ].map(({ color, x, y, z, intensity }) => {
+  ]).map(({ color, x, y, z, intensity }) => {
     const light = new T.PointLight(color, intensity, 111, 2);
     light.position.set(x, y, z);
     scene.add(light);
     return { light, intensity };
   });
 
-  const world = createWorld(scene, compact);
+  const world = createWorld(scene, compact || softwareGpu);
   const precipitation = rainLayer(scene, reduced ? 0 : compact ? 600 : 1350);
   const fleet = cars(scene, simulation.vehicles.length);
   const trains = simulation.trains.map(() => [trainCar(scene, true), trainCar(scene, false), trainCar(scene, false)]);
@@ -215,6 +215,7 @@ export function createRenderer(canvas: HTMLCanvasElement, simulation: CitySimula
   let signalTime = -1;
   let frameN = 0;
   let lastPaint = -100;
+  let gpuFrame: WebGLSync | null = null;
   const paintInterval = softwareGpu ? 42 : compact ? 26 : 14;
 
   for (const vehicle of simulation.vehicles) {
@@ -266,17 +267,23 @@ export function createRenderer(canvas: HTMLCanvasElement, simulation: CitySimula
       camera.aspect = width / height;
       camera.fov = width / height < 1 ? 56 : 42;
       camera.updateProjectionMatrix();
-      const pixelRatio = Math.min(devicePixelRatio, compact ? 1.25 : 1.65, softwareGpu ? 0.72 : 2);
-      const limit = softwareGpu ? 540_000 : compact ? 1_120_000 : 2_350_000;
+      const pixelRatio = Math.min(devicePixelRatio, compact ? 1.25 : 1.65, softwareGpu ? 0.66 : 2);
+      const limit = softwareGpu ? 400_000 : compact ? 1_120_000 : 2_350_000;
       const ratio = Math.min(pixelRatio, Math.sqrt(limit / (width * height)));
       renderer.setPixelRatio(ratio);
       renderer.setSize(width, height, false);
       composer.setPixelRatio(ratio);
       composer.setSize(width, height);
+      if (softwareGpu || compact) bloom.setSize(Math.floor(width * ratio * 0.62), Math.floor(height * ratio * 0.62));
     },
     render(sim, pose) {
       const now = performance.now();
       if (now - lastPaint < paintInterval) return;
+      if (gpuFrame) {
+        if (context.clientWaitSync(gpuFrame, 0, 0) === context.TIMEOUT_EXPIRED) return;
+        context.deleteSync(gpuFrame);
+        gpuFrame = null;
+      }
       lastPaint = now;
       const radius = pose.distance * (camera.aspect < 0.83 ? 1.15 : 1);
       const orbit = radius * Math.sin(pose.phi);
@@ -317,6 +324,10 @@ export function createRenderer(canvas: HTMLCanvasElement, simulation: CitySimula
       frameN++;
       if (frameN % 8 === 1) canvas.dataset.frame = String(frameN);
       composer.render();
+      if (softwareGpu) {
+        gpuFrame = context.fenceSync(context.SYNC_GPU_COMMANDS_COMPLETE, 0);
+        context.flush();
+      }
     },
     pick(x, y, sim) {
       const point = new T.Vector3();
