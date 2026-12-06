@@ -167,7 +167,9 @@ export class CitySimulation {
 
   advance(seconds: number) {
     if (this.paused) return;
-    this.accumulator += Math.min(seconds, 0.25) * this.speed;
+    // Slow renderers may deliver frames several hundred milliseconds apart.
+    // Bound catch-up work after a long gap while preserving normal playback speed.
+    this.accumulator += Math.min(seconds, 1) * this.speed;
     while (this.accumulator >= STEP - 1e-8) {
       this.step();
       this.accumulator -= STEP;

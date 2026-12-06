@@ -72,6 +72,14 @@ test('the clock crosses midnight and simulation time respects playback controls'
   equal(simulation.elapsed.toFixed(3), '9.000');
 });
 
+test('slow render frames preserve elapsed simulation time without unbounded catch-up', () => {
+  const simulation = new CitySimulation(2094, 0);
+  simulation.advance(0.8);
+  equal(simulation.elapsed.toFixed(2), '0.80');
+  simulation.advance(5);
+  equal(simulation.elapsed.toFixed(2), '1.80');
+});
+
 test('weather overrides transition on the simulation clock and can return to automatic', () => {
   const simulation = new CitySimulation();
   equal(simulation.weather, 'rain');

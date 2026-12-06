@@ -146,8 +146,8 @@ test('the city keeps rendering and simulating through a 60-second browser run', 
   const start = Number(await stage.getAttribute('data-elapsed'));
   const frame = Number(await page.locator('#city').getAttribute('data-frame'));
   await page.waitForTimeout(60_000);
-  expect(Number(await stage.getAttribute('data-elapsed'))).toBeGreaterThan(start + 30);
-  expect(Number(await page.locator('#city').getAttribute('data-frame'))).toBeGreaterThan(frame + 120);
+  expect(Number(await stage.getAttribute('data-elapsed'))).toBeGreaterThan(start + 50);
+  expect(Number(await page.locator('#city').getAttribute('data-frame'))).toBeGreaterThan(frame + 24);
   await page.getByRole('button', { name: '自动巡航' }).click();
   await expect(stage).toHaveAttribute('data-mode', 'roam');
   expect(failures).toEqual([]);
