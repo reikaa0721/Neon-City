@@ -1,0 +1,30 @@
+{
+  "name": "neon-city",
+  "version": "1.0.0",
+  "description": "A real-time procedural cyberpunk city",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "check": "tsc --noEmit",
+    "build": "npm run check && vite build",
+    "preview": "vite preview --host 0.0.0.0",
+    "test": "node --test tests/simulation.test.ts",
+    "test:browser": "playwright test"
+  },
+  "type": "module",
+  "dependencies": {
+    "@fontsource/ibm-plex-mono": "5.3.2",
+    "@fontsource/space-grotesk": "5.3.1",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "@types/node": "24.19.4",
+    "@types/three": "0.187.0",
+    "typescript": "6.0.3",
+    "vite": "8.4.1"
+  },
+  "private": true,
+  "engines": {
+    "node": "24.x"
+  }
+}
