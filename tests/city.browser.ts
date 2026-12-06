@@ -42,7 +42,7 @@ test('desktop camera, navigation, clock and weather use live simulation state', 
   await expect(page.locator('#inspection')).toContainText('NC-020');
   await page.getByRole('button', { name: '自动巡航' }).click();
   await expect(stage).toHaveAttribute('data-mode', 'roam');
-  await page.getByRole('button', { name: '返回全景' }).click();
+  await page.getByRole('button', { name: '返回全景', exact: true }).click();
   await expect(stage).toHaveAttribute('data-mode', 'city');
   await page.getByRole('button', { name: '4×' }).click();
   await expect(stage).toHaveAttribute('data-speed', '4');
