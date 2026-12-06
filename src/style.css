@@ -254,3 +254,7 @@ dialog .follow-button { width: 100%; margin-top: 6px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; }
 }
+
+@media (min-width: 761px) and (max-height: 815px) and (pointer: fine) {
+  .camera-controls { display: flex; bottom: 69px; }
+}
